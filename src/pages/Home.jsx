@@ -1,22 +1,52 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import MovieCard from "../components/MovieCard";
+import { searchMovies, getPopularMovies } from "../services/api";
+import "../css/Home.css"
 
 
 function Home() {
 
-    const [searchQuery, setSearchQuery] = useState("")
+    const [searchQuery, setSearchQuery] = useState("");
+    const [movies, setMovies] = useState([]);
+    const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-    const movies = [
-        { id: 1, title: "Inception", releaseDate: "2010-07-16" },
-        { id: 2, title: "The Dark Knight", releaseDate: "2008-07-18" },
-        { id: 3, title: "Interstellar", releaseDate: "2014-11-07" },
-        { id: 4, title: "Spider-Man: Across the Spider-Verse", releaseDate: "2023-06-02" },
-        { id: 5, title: "Dune: Part Two", releaseDate: "2024-03-01" },
-    ];
+    useEffect(() => {
+        const loadPopularMovies = async () => {
+            try {
+                const popularMovies = await getPopularMovies();
+                setMovies(popularMovies);
+            } catch (err) {
+                setError("Failed to load Movies")
+                console.log(err);
+            } finally {
+                setLoading(false)
+            }
+        }
 
-    const handleSearch = (event) => {
+        loadPopularMovies();
+    }, [])
+
+
+    const handleSearch = async (event) => {
         event.preventDefault();
-        alert(searchQuery);
+
+        if(!searchQuery.trim())return
+        if(loading)return
+
+        setLoading(true)
+        try{
+            const searchResults = await searchMovies(searchQuery)
+            setMovies(searchResults)
+            setError(null)
+        }catch(err){
+            setError("Failed to search movies...")
+            console.log(err)
+        }finally{
+            setLoading(false)
+        }
+
+
     }
 
     return (
@@ -25,9 +55,17 @@ function Home() {
                 <input type="text" placeholder="Search for movies ..." className="search-input" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                 <button type="submit" className="search-button">Search</button>
             </form>
-            <div className="movies-grid">
-                {movies.map((movie) => { return <MovieCard movie={movie} key={movie.id} /> })}
-            </div>
+
+            {error && <div className="error-message">{error} </div>}
+
+            {
+                loading ? <div className="loading">Loading </div> :
+                    <div className="movies-grid">
+                        {movies.map((movie) => { return <MovieCard movie={movie} key={movie.id} /> })}
+                    </div>
+            }
+
+
         </div>
     );
 }
