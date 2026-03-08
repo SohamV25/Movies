@@ -1,20 +1,22 @@
-import { useMoveContext } from "../context/MovieContext";
+import { useMovieContext } from "../context/MovieContext";
 import "../css/Favorites.css"
 import MovieCard from "../components/MovieCard";
 
 function Favorites() {
 
-    const {favorites} = useMoveContext();
+    const { favorites } = useMovieContext();
 
-    if(favorites){
-        return( 
-        <div className="favorites">
-            <h2>Your favorite Movies</h2>
-        <div className="movies-grid">
-                        {favorites.map((movie) => { return <MovieCard movie={movie} key={movie.id} /> })}
+    if (favorites && favorites.length > 0) {
+        return (
+            <div className="favorites">
+                <h2>Your Favorite Movies</h2>
+                <div className="movies-grid">
+                    {favorites.map((movie) => (
+                        <MovieCard movie={movie} key={movie.id} />
+                    ))}
                 </div>
-        </div>
-        )
+            </div>
+        );
     }
 
     return (
@@ -25,4 +27,4 @@ function Favorites() {
     )
 }
 
-export default Favorites;
+export default Favorites;``

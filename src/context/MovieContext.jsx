@@ -2,16 +2,21 @@ import { createContext, useState, useContext, useEffect } from "react";
 
 const MovieContext = createContext();
 
-export const useMoveContext = ()=>useContext(MovieContext)
+export const useMovieContext = () => useContext(MovieContext)
 
 export const MovieProvider = ({children}) =>{
 
     const[favorites, setFavorites] = useState([])
 
-    useEffect(()=>{
+    useEffect(() => {
         const storedFavs = localStorage.getItem("favorites")
-        if(storedFavs) setFavorites(JSON.parse(storedFavs))
-    },[]);
+        if (storedFavs) {
+            const parsed = JSON.parse(storedFavs);
+            // Sanitize: ensure every favorite is an object with an id
+            const sanitized = parsed.filter(item => typeof item === 'object' && item !== null && item.id);
+            setFavorites(sanitized);
+        }
+    }, []);
 
     useEffect(()=>{
         localStorage.setItem('favorites', JSON.stringify(favorites))
@@ -27,8 +32,8 @@ export const MovieProvider = ({children}) =>{
         setFavorites(prev => prev.filter(movie => movie.id!==movieId))
     }
 
-    const isFavorite = (movieId)=>{
-        return favorites.some(movie => movie.id === movieId)
+    const isFavorite = (movieId) => {
+        return favorites.some(movie => movie?.id === movieId)
     }
 
     const value = {
